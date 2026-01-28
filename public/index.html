@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>超级安全登录系统（图一乐版）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .login-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .login-header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .login-header .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        
+        .login-header .joke {
+            color: #999;
+            font-size: 12px;
+            font-style: italic;
+        }
+        
+        .login-header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .captcha-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .captcha-container input {
+            flex: 1;
+        }
+        
+        .captcha-image {
+            cursor: pointer;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .sms-container {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .sms-container input {
+            flex: 1;
+        }
+        
+        .sms-btn {
+            padding: 12px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            white-space: nowrap;
+            transition: all 0.3s;
+        }
+        
+        .sms-btn:hover {
+            background: #5568d3;
+        }
+        
+        .sms-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .slider-container {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .slider-track {
+            height: 50px;
+            background: #e0e0e0;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .slider-block {
+            width: 50px;
+            height: 50px;
+            background: #667eea;
+            border-radius: 8px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            cursor: grab;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            user-select: none;
+        }
+        
+        .slider-block:active {
+            cursor: grabbing;
+        }
+        
+        .slider-block.verified {
+            background: #4caf50;
+            cursor: default;
+        }
+        
+        .slider-text {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            color: #999;
+            font-size: 14px;
+            pointer-events: none;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .login-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .error-message {
+            color: #f44336;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        .success-message {
+            color: #4caf50;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .success-message.show {
+            display: block;
+        }
+        
+        .security-tips {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff3cd;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .security-tips h4 {
+            color: #856404;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .security-tips ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .security-tips li {
+            color: #856404;
+            font-size: 12px;
+            margin-bottom: 5px;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .security-tips li:before {
+            content: "⚠";
+            position: absolute;
+            left: 0;
+        }
+        
+        .fun-fact {
+            margin-top: 15px;
+            padding: 10px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            border-left: 4px solid #2196f3;
+        }
+        
+        .fun-fact h4 {
+            color: #0d47a1;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        
+        .fun-fact p {
+            color: #1565c0;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+        
+        .code-stats {
+            margin-top: 15px;
+            padding: 10px;
+            background: #f3e5f5;
+            border-radius: 8px;
+            border-left: 4px solid #9c27b0;
+        }
+        
+        .code-stats h4 {
+            color: #4a148c;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        
+        .code-stats p {
+            color: #6a1b9a;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .password-hint {
+            font-size: 11px;
+            color: #ff9800;
+            margin-top: 3px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        
+        .password-hint:hover {
+            color: #f57c00;
+        }
+        
+        .password-strength {
+            margin-top: 5px;
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        
+        .password-strength-bar {
+            height: 100%;
+            width: 0;
+            transition: all 0.3s;
+        }
+        
+        .password-strength-bar.weak {
+            width: 33%;
+            background: #f44336;
+        }
+        
+        .password-strength-bar.medium {
+            width: 66%;
+            background: #ff9800;
+        }
+        
+        .password-strength-bar.strong {
+            width: 100%;
+            background: #4caf50;
+        }
+        
+        .password-strength-text {
+            font-size: 12px;
+            margin-top: 5px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <h1>🔐 超级安全登录系统（图一乐版）</h1>
+            <p class="subtitle">为了您的账号安全，请完成以下所有验证</p>
+            <p class="joke">"为什么登录界面需要500行代码？"</p>
+        </div>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">用户名</label>
+                <input type="text" id="username" name="username" placeholder="请输入用户名（别用表情符号）" required>
+                <div class="error-message" id="usernameError"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" name="password" placeholder="请输入密码（别用123456）" required>
+                <div class="password-hint" id="passwordHint">忘记密码？点这里提示</div>
+                <div class="password-strength">
+                    <div class="password-strength-bar" id="passwordStrengthBar"></div>
+                </div>
+                <div class="password-strength-text" id="passwordStrengthText"></div>
+                <div class="error-message" id="passwordError"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">手机号（用于短信验证）</label>
+                <input type="tel" id="phone" name="phone" placeholder="请输入手机号（别输假号）" required>
+                <div class="error-message" id="phoneError"></div>
+            </div>
+            
+            <div class="form-group">
+                <label>图形验证码</label>
+                <div class="captcha-container">
+                    <input type="text" id="captcha" name="captcha" placeholder="请输入验证码（别用OCR识别）" required>
+                    <img id="captchaImage" class="captcha-image" alt="验证码" title="看不清？点我！">
+                </div>
+                <div class="error-message" id="captchaError"></div>
+            </div>
+            
+            <div class="form-group">
+                <label>短信验证码</label>
+                <div class="sms-container">
+                    <input type="text" id="smsCode" name="smsCode" placeholder="请输入短信验证码（别瞎编）" required>
+                    <button type="button" class="sms-btn" id="smsBtn">获取验证码</button>
+                </div>
+                <div class="error-message" id="smsError"></div>
+            </div>
+            
+            <div class="slider-container">
+                <label>滑块验证</label>
+                <div class="slider-track" id="sliderTrack">
+                    <div class="slider-text" id="sliderText">拖动滑块完成验证（别用脚本）</div>
+                    <div class="slider-block" id="sliderBlock">→</div>
+                </div>
+                <div class="error-message" id="sliderError"></div>
+            </div>
+            
+            <button type="submit" class="login-btn" id="loginBtn">
+                登录（准备好接受考验了吗？）
+            </button>
+            
+            <div class="error-message" id="loginError"></div>
+            <div class="success-message" id="loginSuccess"></div>
+        </form>
+        
+        <div class="security-tips">
+            <h4>🛡️ 安全提示（防傻子专用）</h4>
+            <ul>
+                <li>密码必须包含大写字母、数字和特殊字符（别想偷懒）</li>
+                <li>禁止使用简单密码如123456、password等（太弱了）</li>
+                <li>用户名长度3-20位，不能包含特殊字符（别搞事）</li>
+                <li>凌晨2-5点为系统维护时间，不支持登录（去睡觉）</li>
+                <li>每日登录次数限制10次（别太沉迷）</li>
+                <li>连续5次登录失败将锁定账号30分钟（好好反思）</li>
+                <li>系统会记录鼠标轨迹和点击行为（别想作弊）</li>
+            </ul>
+        </div>
+        
+        <div class="fun-fact">
+            <h4>💡 冷知识</h4>
+            <p>程序员笑话：一个登录界面，为什么500行代码？<br>
+            答：查询数据库5行，检验密码3行，生成token5行，4行返回登录成功；<br>
+            后面全是防傻子和各种脚本，比如图形验证码、短信验证码、时间限制、<br>
+            IP频次限制、强制锁死账号、滑块验证、鼠标轨迹和点击行为抓取验证等等。</p>
+        </div>
+        
+        <div class="code-stats">
+            <h4>📊 代码统计</h4>
+            <p>基础登录逻辑：约20行（正经代码）<br>
+            各种安全验证：约500行（防傻子代码）<br>
+            前端页面和交互：约300行（用户体验代码）<br>
+            总计：约820行（这就是程序员的生活）</p>
+        </div>
+    </div>
+    
+    <script src="js/login.js"></script>
+</body>
+</html>
